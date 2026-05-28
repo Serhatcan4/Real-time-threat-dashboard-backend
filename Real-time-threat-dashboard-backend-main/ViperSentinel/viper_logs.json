@@ -1,0 +1,93 @@
+[
+  {
+    "timestamp": "2026-05-28 17:50:58",
+    "name": "Viper Sentinel Engine Started",
+    "type": "SERVICE",
+    "severity": "LOW",
+    "status": "Running"
+  },
+  {
+    "timestamp": "2026-05-17 11:01:47",
+    "name": "Viper Sentinel Engine Started",
+    "type": "SERVICE",
+    "severity": "LOW",
+    "status": "Running"
+  },
+  {
+    "timestamp": "2026-05-17 10:57:13",
+    "name": "Viper Sentinel Engine Started",
+    "type": "SERVICE",
+    "severity": "LOW",
+    "status": "Running"
+  },
+  {
+    "timestamp": "2026-05-16 22:51:57",
+    "name": "Viper Sentinel Engine Started",
+    "type": "SERVICE",
+    "severity": "LOW",
+    "status": "Running"
+  },
+  {
+    "timestamp": "2026-05-16 22:51:05",
+    "name": "Viper Sentinel Engine Started",
+    "type": "SERVICE",
+    "severity": "LOW",
+    "status": "Running"
+  },
+  {
+    "timestamp": "2026-05-16 22:13:14",
+    "name": "File Scan: _tmp_1. Temel Akademik Fiiller.txt",
+    "type": "SCAN",
+    "severity": "LOW",
+    "status": "Completed"
+  },
+  {
+    "timestamp": "2026-05-16 22:12:42",
+    "name": "Viper Sentinel Engine Started",
+    "type": "SERVICE",
+    "severity": "LOW",
+    "status": "Running"
+  },
+  {
+    "timestamp": "2026-05-16 17:00:01",
+    "name": "Viper Sentinel Engine Started",
+    "type": "SERVICE",
+    "severity": "LOW",
+    "status": "Running"
+  },
+  {
+    "timestamp": "2026-05-16 16:58:54",
+    "name": "Y\u00fcksek CPU: 92.9%",
+    "type": "ANOMALY",
+    "severity": "HIGH",
+    "status": "\u0130zleniyor"
+  },
+  {
+    "timestamp": "2026-05-16 16:57:39",
+    "name": "Viper Sentinel Engine Started",
+    "type": "SERVICE",
+    "severity": "LOW",
+    "status": "Running"
+  },
+  {
+    "timestamp": "2026-05-16 16:48:40",
+    "name": "Viper Sentinel Started",
+    "type": "SERVICE",
+    "severity": "LOW",
+    "status": "Running"
+  },
+  {
+    "timestamp": "2026-05-16 16:25:48",
+    "name": "RAM Kritik Seviyede!",
+    "type": "SYSTEM",
+    "severity": "CRITICAL",
+    "status": "Uyar\u0131"
+  },
+  {
+    "timestamp": "2026-05-16 16:25:46",
+    "name": "RAM Kritik Seviyede!",
+    "type": "SYSTEM",
+    "severity": "CRITICAL",
+    "status": "Uyar\u0131"
+  }
+]

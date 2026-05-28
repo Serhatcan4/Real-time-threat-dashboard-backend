@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Viper Sentinel v2.0 | Elite Threat Intelligence</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body class="theme-cyber">
+    <!-- Initial Loading Overlay -->
+    <div id="initial-loader" class="initial-loader">
+        <div class="loader-content">
+            <div class="loader-spinner"></div>
+            <h2>VIPER SENTINEL</h2>
+            <p>Sistem bilgileri çekiliyor, lütfen bekleyiniz...</p>
+        </div>
+    </div>
+    <div class="glass-overlay"></div>
+    <div id="notification-container" class="notification"></div>
+    <input type="file" id="file-input" style="display:none">
+    
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <span class="viper">VIPER</span><span class="sentinel">SENTINEL</span>
+            </div>
+            <nav>
+                <div class="nav-item active" data-tab="overview">
+                    <i data-lucide="layout-dashboard"></i> <span>OVERVIEW</span>
+                </div>
+                <div class="nav-item" data-tab="static">
+                    <i data-lucide="file-search"></i> <span>STATIC ANALYSIS</span>
+                </div>
+                <div class="nav-item" data-tab="behavior">
+                    <i data-lucide="activity"></i> <span>BEHAVIORAL</span>
+                </div>
+                <div class="nav-item" data-tab="network">
+                    <i data-lucide="globe"></i> <span>NETWORK OPS</span>
+                </div>
+                <div class="nav-item" data-tab="mitre">
+                    <i data-lucide="shield-check"></i> <span>MITRE ATT&CK</span>
+                </div>
+                <div class="nav-item" data-tab="siem">
+                    <i data-lucide="database"></i> <span>SIEM LOGS</span>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="theme-switcher">
+                    <div class="theme-dot cyber active" data-theme="cyber" title="Cyber"></div>
+                    <div class="theme-dot matrix" data-theme="matrix" title="Matrix"></div>
+                    <div class="theme-dot crimson" data-theme="crimson" title="Crimson"></div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="content">
+            <header class="top-bar">
+                <div class="search-bar">
+                    <i data-lucide="search"></i>
+                    <input type="text" id="global-search" placeholder="Search logs, hashes...">
+                </div>
+                <div class="header-actions">
+                    <div class="system-status">
+                        <div class="status-dot pulse"></div>
+                        <span>STATUS: <span class="status-text">SECURE</span></span>
+                    </div>
+                    <div class="time-panel" id="current-time">00:00:00</div>
+                    <div class="user-profile">
+                        <i data-lucide="user"></i>
+                        <span>CHIEF_ANALYST</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Tab: Overview -->
+            <div id="overview" class="tab-content active">
+                <div class="dashboard-grid">
+                    <section class="panel telemetry">
+                        <div class="panel-header"><i data-lucide="zap"></i> SYSTEM TELEMETRY</div>
+                        <div class="chart-container">
+                            <canvas id="cpuChart"></canvas>
+                        </div>
+                        <div class="stats-mini">
+                            <div class="stat-card">
+                                <span class="label">RAM USAGE</span>
+                                <span class="value" id="ram-val">--</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="label">NET IO</span>
+                                <span class="value" id="net-val">--</span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="panel risk-panel">
+                        <div class="panel-header"><i data-lucide="shield-alert"></i> THREAT RISK SCORE</div>
+                        <div class="risk-gauge-container">
+                            <div class="risk-gauge">
+                                <svg viewBox="0 0 200 120" id="gauge-svg">
+                                    <path d="M 20 100 A 80 80 0 0 1 180 100" stroke="#1a1a2e" stroke-width="18" fill="none"/>
+                                    <path id="gauge-arc" d="M 20 100 A 80 80 0 0 1 180 100" stroke="#00d2ff" stroke-width="18" fill="none"
+                                        stroke-dasharray="251" stroke-dashoffset="251" style="transition:stroke-dashoffset 1s ease;transform-origin:center;"/>
+                                    <text x="100" y="95" text-anchor="middle" font-size="32" font-weight="bold" fill="white" id="gauge-score">0</text>
+                                    <text x="100" y="115" text-anchor="middle" font-size="11" fill="#888" id="gauge-level">LOADING...</text>
+                                </svg>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="panel health-panel">
+                        <div class="panel-header"><i data-lucide="heart-pulse"></i> SECURITY MODULE HEALTH</div>
+                        <div class="health-grid">
+                            <div class="health-item"><span class="dot online"></span> YARA Engine</div>
+                            <div class="health-item"><span class="dot online"></span> PE Parser</div>
+                            <div class="health-item"><span class="dot online" id="vt-status"></span> VirusTotal</div>
+                            <div class="health-item"><span class="dot online"></span> Net Sniffer</div>
+                        </div>
+                        <style>
+                            .health-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
+                            .health-item { background: rgba(255,255,255,0.03); padding: 8px; border-radius: 4px; font-size: 11px; display: flex; align-items: center; gap: 8px; }
+                            .dot { width: 8px; height: 8px; border-radius: 50%; }
+                            .dot.online { background: #00ffaa; box-shadow: 0 0 5px #00ffaa; }
+                            .dot.offline { background: #ff3e3e; box-shadow: 0 0 5px #ff3e3e; }
+                        </style>
+                    </section>
+                    <section class="panel map-panel">
+                        <div class="panel-header"><i data-lucide="map"></i> GLOBAL THREAT INTELLIGENCE</div>
+                        <div id="intel-list" class="intel-feed">
+                            <!-- News will be injected here -->
+                        </div>
+                        <style>
+                            .intel-feed { height: 180px; overflow-y: auto; padding-right: 5px; }
+                            .intel-item { padding: 10px; background: rgba(255,255,255,0.02); border-radius: 4px; margin-bottom: 8px; border-left: 2px solid var(--accent-blue); }
+                            .intel-item.CRITICAL { border-left-color: var(--accent-red); }
+                            .intel-item h5 { font-size: 11px; margin-bottom: 4px; color: #ccc; }
+                            .intel-item .meta { font-size: 9px; color: #666; display: flex; justify-content: space-between; }
+                        </style>
+                    </section>
+
+                    <section class="panel upload-panel">
+                        <div class="panel-header"><i data-lucide="upload-cloud"></i> RAPID ANALYSIS DROPZONE</div>
+                        <div class="drop-zone" id="drop-zone">
+                            <i data-lucide="file-plus" class="drop-icon"></i>
+                            <p>Drag & drop or <u style="cursor:pointer;color:var(--accent-blue)">click to browse</u></p>
+                            <span>Supported: PE, ELF, APK, PDF, TXT, EXE</span>
+                            <input type="file" id="file-input" style="display:none" accept="*/*">
+                        </div>
+                    </section>
+
+                    <section class="panel feed-panel">
+                        <div class="panel-header"><i data-lucide="list"></i> LIVE INCIDENT FEED</div>
+                        <div class="table-scroll">
+                            <table class="threat-table">
+                                <thead>
+                                    <tr>
+                                        <th>TIMESTAMP</th>
+                                        <th>THREAT NAME</th>
+                                        <th>TYPE</th>
+                                        <th>SEVERITY</th>
+                                        <th>STATUS</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="threat-body"></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <!-- Tab: Static Analysis -->
+            <div id="static" class="tab-content">
+                <div class="static-grid">
+                    <div class="panel file-info">
+                        <div class="panel-header">FILE METADATA</div>
+                        <div class="metadata-list" id="metadata-list">
+                            <div class="m-item"><span>FILENAME:</span> <span class="m-val">N/A</span></div>
+                            <div class="m-item"><span>SHA-256:</span> <span class="m-val">N/A</span></div>
+                            <div class="m-item"><span>FILE TYPE:</span> <span class="m-val">N/A</span></div>
+                            <div class="m-item"><span>SIZE:</span> <span class="m-val">0 KB</span></div>
+                        </div>
+                        <div style="display:flex;gap:8px;margin-top:15px;">
+                            <button id="btn-download" class="btn-primary" style="display: none;">
+                                <i data-lucide="download"></i> JSON
+                            </button>
+                            <button id="btn-pdf" class="btn-primary" style="display: none; background: #c0392b;">
+                                <i data-lucide="file-text"></i> PDF RAPORU
+                            </button>
+                        </div>
+                    </div>
+                    <div class="panel process-monitor">
+                        <div class="panel-header"><i data-lucide="activity"></i> LIVE PROCESS MONITOR (TOP 5)</div>
+                        <div class="process-list" id="process-list">
+                            <!-- JS will populate this -->
+                        </div>
+                    </div>
+                    <div class="panel entropy-panel">
+                        <div class="panel-header">ENTROPY ANALYSIS</div>
+                        <div class="entropy-viz" id="entropy-viz">
+                            <!-- Bars will be generated here -->
+                        </div>
+                    </div>
+                    <div class="panel strings-panel">
+                        <div class="panel-header">EXTRACTED STRINGS</div>
+                        <div class="strings-scroll" id="strings-list">
+                            <p class="empty">No file analyzed yet.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Other tabs follow similar structure... -->
+            <div id="behavior" class="tab-content">
+                <div class="panel">
+                    <div class="panel-header">BEHAVIORAL PROCESS TREE</div>
+                    <div class="process-tree" id="process-tree">
+                        <p class="empty">Waiting for sample detonation...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="network" class="tab-content">
+                <div class="panel">
+                    <div class="panel-header"><i data-lucide="globe"></i> ACTIVE NETWORK CONNECTIONS</div>
+                    <div class="table-scroll">
+                        <table class="threat-table">
+                            <thead>
+                                <tr>
+                                    <th>LOCAL ADDRESS</th>
+                                    <th>REMOTE ADDRESS</th>
+                                    <th>ORIGIN</th>
+                                    <th>STATUS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="network-body">
+                                <tr><td colspan="4" class="empty">Scanning network ports...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="panel" style="margin-top:20px;">
+                    <div class="panel-header"><i data-lucide="activity"></i> PROTOCOL DISTRIBUTION (LIVE SNIFFING)</div>
+                    <div style="height: 150px; margin-top: 10px;">
+                        <canvas id="networkChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="panel" style="margin-top:20px;">
+                    <div class="panel-header"><i data-lucide="radio"></i> LOCAL LISTENING PORTS</div>
+                    <div class="table-scroll">
+                        <table class="threat-table">
+                            <thead>
+                                <tr>
+                                    <th>PORT</th>
+                                    <th>DESCRIPTION</th>
+                                    <th>STATUS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ports-body">
+                                <tr><td colspan="3" class="empty">Analyzing open ports...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="mitre" class="tab-content">
+                <div class="panel">
+                    <div class="panel-header"><i data-lucide="shield-check"></i> MITRE ATT&CK MATRIX MAPPING</div>
+                    <div class="mitre-grid" id="mitre-grid">
+                        <!-- JS generated grid -->
+                    </div>
+                </div>
+            </div>
+
+            <div id="siem" class="tab-content">
+                <div class="panel">
+                    <div class="panel-header"><i data-lucide="database"></i> WINDOWS SECURITY & SYSTEM EVENTS</div>
+                    <div class="table-scroll">
+                        <table class="threat-table">
+                            <thead>
+                                <tr>
+                                    <th>TIMESTAMP</th>
+                                    <th>EVENT ID</th>
+                                    <th>DESCRIPTION</th>
+                                    <th>SOURCE</th>
+                                </tr>
+                            </thead>
+                            <tbody id="siem-body">
+                                <tr><td colspan="4" class="empty">Yükleniyor (Yönetici yetkisi gerekebilir)...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="panel" style="margin-top:20px;">
+                    <div class="panel-header"><i data-lucide="anchor"></i> REGISTRY PERSISTENCE (AUTO-RUN)</div>
+                    <div class="table-scroll">
+                        <table class="threat-table">
+                            <thead>
+                                <tr>
+                                    <th>NAME</th>
+                                    <th>PATH</th>
+                                    <th>LOC</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reg-body">
+                                <tr><td colspan="3" class="empty">Taranıyor...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>
